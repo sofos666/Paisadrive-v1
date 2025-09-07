@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
+import { fetchCarById } from "@/services/api/cars";
 import type { Car } from "@/types/database";
 
 import { Navbar } from "@/components/layout/Navbar";
@@ -12,19 +12,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import NotFoundPage from "./NotFound";
 import { Helmet } from "react-helmet-async";
-
-const fetchCarById = async (id: string): Promise<Car | null> => {
-  const { data, error } = await supabase
-    .from('cars')
-    .select('*')
-    .eq('id', id)
-    .single(); // .single() fetches one row, errors if not exactly one
-
-  if (error && error.code !== 'PGRST116') { // PGRST116: "exact-one-row-not-found"
-    throw new Error(error.message);
-  }
-  return data;
-};
 
 export default function CarDetailsPage() {
   const { id } = useParams<{ id: string }>();

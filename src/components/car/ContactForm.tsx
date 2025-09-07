@@ -89,7 +89,7 @@ export function ContactForm({ carId, carTitle }: ContactFormProps) {
 
     setIsSubmitting(true);
 
-    const promise = () => new Promise(async (resolve, reject) => {
+    const submissionPromise = async () => {
       const { error } = await supabase
         .from('contact_requests')
         .insert({
@@ -110,13 +110,11 @@ export function ContactForm({ carId, carTitle }: ContactFormProps) {
         });
 
       if (error) {
-        reject(error);
-      } else {
-        resolve(true);
+        throw error;
       }
-    });
+    };
 
-    toast.promise(promise, {
+    toast.promise(submissionPromise(), {
       loading: 'Enviando tu consulta...',
       success: () => {
         // Reset form state on success

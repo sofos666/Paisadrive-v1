@@ -1,21 +1,30 @@
-
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { fetchCarById } from "@/services/api/cars";
 import type { Car } from "@/types/database";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { MapPin, Gauge } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface CarCardProps {
   car: Car;
-  index: number; // <-- Added index prop
+  index: number;
 }
 
-// Removed cardVariants definition
-
-export function CarCard({ car, index }: CarCardProps) { // <-- Added index prop
+export function CarCard({ car, index }: CarCardProps) {
   const [isLoaded, setIsLoaded] = useState(false);
+  const queryClient = useQueryClient();
+
+  const prefetchCarDetails = () => {
+    queryClient.prefetchQuery({
+      queryKey: ['car', car.id],
+      queryFn: () => fetchCarById(car.id),
+    });
+  };
 
   const formattedPrice = new Intl.NumberFormat('es-CO', {
     style: 'currency',
@@ -23,31 +32,36 @@ export function CarCard({ car, index }: CarCardProps) { // <-- Added index prop
     maximumFractionDigits: 0,
   }).format(car.price);
 
+  const MotionLink = motion(Link);
+
   return (
-    <motion.div 
-      className="group" // <-- Added group class
-      initial={{ opacity: 0, y: 50 }} // <-- New entry animation
-      whileInView={{ opacity: 1, y: 0 }} // <-- New entry animation
-      viewport={{ once: true }} // <-- New entry animation
-      transition={{ duration: 0.6, delay: index * 0.2 }} // <-- New entry animation
-      whileHover={{ 
-        scale: 1.03, 
-        y: -10, // <-- Changed y from -5 to -10
-        rotateY: 5, 
-        boxShadow: "0 20px 40px rgba(0,0,0,0.25)", 
-        backgroundColor: "rgba(255, 255, 255, 0.4)", 
+    <MotionLink
+      to={`/car/${car.id}`}
+      onMouseEnter={prefetchCarDetails}
+      className="group block" // Use block to make the link fill the container
+      initial={{ opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6, delay: index * 0.2 }}
+      whileHover={{
+        scale: 1.03,
+        y: -10,
+        rotateY: 5,
+        boxShadow: "0 20px 40px rgba(0,0,0,0.25)",
+        backgroundColor: "rgba(255, 255, 255, 0.4)",
         backdropFilter: "blur(16px)",
-        transition: { duration: 0.5 } 
+        transition: { duration: 0.5 }
       }}
     >
       <Card className="overflow-hidden h-full flex flex-col">
         <CardHeader className="p-0 relative">
-          <div className="w-full h-48 bg-gray-200 dark:bg-gray-800"></div>
-          <img 
-            src={car.image_urls && car.image_urls.length > 0 ? car.image_urls[0] : '/api/placeholder/400/300'} 
-            alt={`${car.make} ${car.model}`}
+          {!isLoaded && <Skeleton className="absolute top-0 left-0 w-full h-48" />}
+          <img
+            src={car.image_urls && car.image_urls.length > 0 ? car.image_urls[0] : '/api/placeholder/400/300'}
+            alt={`${car.make} ${car.model} ${car.year}`}
+            loading="lazy"
             className={cn(
-              "absolute top-0 left-0 w-full h-48 object-cover transition-opacity duration-500 group-hover:scale-110", // <-- Added group-hover:scale-110
+              "w-full h-48 object-cover transition-all duration-500 group-hover:scale-110",
               isLoaded ? "opacity-100" : "opacity-0"
             )}
             onLoad={() => setIsLoaded(true)}
@@ -69,12 +83,11 @@ export function CarCard({ car, index }: CarCardProps) { // <-- Added index prop
           </div>
         </CardContent>
         <CardFooter className="p-4 bg-accent mt-auto">
-          <a href={`/car/${car.id}`} className="w-full bg-primary text-primary-foreground text-center py-2 rounded-md hover:bg-primary/90 transition-colors">
+          <div className="w-full bg-primary text-primary-foreground text-center py-2 rounded-md group-hover:bg-primary/90 transition-colors">
             Ver Detalles
-          </a>
+          </div>
         </CardFooter>
       </Card>
-    </motion.div>
+    </MotionLink>
   );
 }
-

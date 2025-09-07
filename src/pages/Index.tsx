@@ -5,7 +5,7 @@ import { HelpfulResources } from "@/components/layout/HelpfulResources";
 import { SearchFilter } from "@/components/car/SearchFilter";
 import { CarCard } from "@/components/car/CarCard";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
+import { fetchAllCars, type CarFilters } from "@/services/api/cars";
 import type { Car } from "@/types/database";
 import { Helmet } from "react-helmet-async";
 import { useState } from "react";
@@ -14,65 +14,16 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Camera, Info, Phone, MessageCircle } from "lucide-react";
 import { motion } from 'framer-motion';
 
-interface CarFilters {
-  query: string;
-  location: string;
-  price_min?: number;
-  price_max?: number;
-  year_min?: number;
-  year_max?: number;
-  fuel_types?: string[];
-  transmissions?: string[];
-}
-
-const fetchCars = async (filters: CarFilters): Promise<Car[]> => {
-  let query = supabase
-    .from('cars')
-    .select('*')
-    .eq('status', 'available'); // Always filter for available cars
-
-  if (filters.query) {
-    query = query.or(`make.ilike.%${filters.query}%,model.ilike.%${filters.query}%`);
-  }
-  if (filters.location) {
-    query = query.eq('location', filters.location);
-  }
-  if (filters.price_min) {
-    query = query.gte('price', filters.price_min);
-  }
-  if (filters.price_max && filters.price_max > 0) {
-    query = query.lte('price', filters.price_max);
-  }
-  if (filters.year_min) {
-    query = query.gte('year', filters.year_min);
-  }
-  if (filters.year_max) {
-    query = query.lte('year', filters.year_max);
-  }
-  if (filters.fuel_types && filters.fuel_types.length > 0) {
-    query = query.in('fuel_type', filters.fuel_types);
-  }
-  if (filters.transmissions && filters.transmissions.length > 0) {
-    query = query.in('transmission', filters.transmissions);
-  }
-
-  const { data, error } = await query.order('is_featured', { ascending: false }).order('created_at', { ascending: false });
-
-  if (error) throw new Error(error.message);
-  return data || [];
-};
-
 export default function HomePage() {
   const [filters, setFilters] = useState<CarFilters>({
     query: "",
     location: "",
-    priceRange: "",
   });
   const [showPhotoService, setShowPhotoService] = useState(false);
 
   const { data: cars, isLoading, error } = useQuery<Car[]>({ 
     queryKey: ['cars', filters], 
-    queryFn: () => fetchCars(filters) 
+    queryFn: () => fetchAllCars(filters)
   });
 
   const handleSearch = (newFilters: CarFilters) => {
@@ -142,8 +93,8 @@ export default function HomePage() {
             hidden: { opacity: 0 }
           }}
         >
-          {cars?.map((car) => (
-            <CarCard key={car.id} car={car} />
+          {cars?.map((car, index) => (
+            <CarCard key={car.id} car={car} index={index} />
           ))}
         </motion.div>
 

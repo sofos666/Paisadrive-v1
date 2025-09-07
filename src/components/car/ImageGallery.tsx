@@ -41,6 +41,7 @@ export function ImageGallery({ imageUrls }: ImageGalleryProps) {
             <img 
               src={imageUrls[currentImageIndex]} 
               alt={`Car image ${currentImageIndex + 1}`}
+              loading="lazy"
               className="w-full h-auto max-h-[500px] object-cover rounded-lg"
             />
             
@@ -82,6 +83,7 @@ export function ImageGallery({ imageUrls }: ImageGalleryProps) {
                   <img 
                     src={imageUrls[currentImageIndex]} 
                     alt={`Car image ${currentImageIndex + 1}`}
+                    loading="lazy"
                     className="max-w-full max-h-full object-contain"
                   />
                   
@@ -151,6 +153,7 @@ export function ImageGallery({ imageUrls }: ImageGalleryProps) {
               <img 
                 src={url} 
                 alt={`Thumbnail ${index + 1}`}
+                loading="lazy"
                 className="w-full h-full object-cover"
               />
             </button>
